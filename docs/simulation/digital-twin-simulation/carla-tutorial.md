@@ -78,4 +78,4 @@ Feel free to ask questions and report issues to [autoware_carla_launch](https://
   - [zenoh_carla_bridge](https://github.com/evshary/zenoh_carla_bridge): The bridge implementation.
 - Tutorial:
   - [The documentation of autoware_carla_launch](https://autoware-carla-launch.readthedocs.io/en/latest/): The official documentation, including installation and several usage scenarios.
-  - [Running Multiple Autoware-Powered Vehicles in Carla using Zenoh](https://autoware.org/running-multiple-autoware-powered-vehicles-in-carla-using-zenoh): The introduction on Autoware Tech Blog.
+  - [Running Multiple Autoware-Powered Vehicles in Carla using Zenoh](https://web.archive.org/web/20261115000605/https://autoware.org/running-multiple-autoware-powered-vehicles-in-carla-using-zenoh/): The introduction on Autoware Tech Blog.
