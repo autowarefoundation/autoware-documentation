@@ -4,38 +4,36 @@ This page runs Autoware on [CARLA 1.0](https://github.com/carla-simulator/carla/
 
 CARLA 1.0 publishes the sensor data, the vehicle status, and `/clock` on Autoware's topics itself, and applies Autoware's control commands to the ego vehicle. `autoware_carla_interface_v2` is the client node that is left: it attaches to the ego, spawns the sensor kit on it, and publishes the traffic-light states. The package is registered in the [Autoware Index](https://github.com/autowarefoundation/autoware-index), so you add it to the workspace with [`aw-index-cli`](https://github.com/autowarefoundation/aw-index-cli).
 
-| Component                     | Runs on             | Role                                                                                      |
-| ----------------------------- | ------------------- | ----------------------------------------------------------------------------------------- |
-| CARLA 1.0 server              | Host                | Simulates the world. Started with `--ros2`, it talks to Autoware over ROS 2               |
-| Autoware                      | Jazzy dev container | `e2e_simulator.launch.xml`, started by `autoware_carla_interface_v2`'s launch file        |
-| `autoware_carla_interface_v2` | Jazzy dev container | Attaches to the ego, spawns the sensor kit, publishes the traffic-light states            |
-| `autoware_carla_scenario`     | Host (Python, `uv`) | Spawns the ego, serves the mission, and starts Autoware for every scenario in a container |
+| Component                     | Runs on             | Role                                                                                                      |
+| ----------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------- |
+| CARLA 1.0 server              | Host                | Simulates the world. Started with `--ros2`, it talks to Autoware over ROS 2                               |
+| Autoware                      | Jazzy dev container | `e2e_simulator.launch.xml`, started by `autoware_carla_interface_v2`'s launch file                        |
+| `autoware_carla_interface_v2` | Jazzy dev container | Attaches to the ego, spawns the sensor kit, publishes the traffic-light states                            |
+| `autoware_carla_scenario`     | Host (Python, `uv`) | Installs CARLA, spawns the ego, serves the mission, and starts Autoware for every scenario in a container |
 
 !!! note "Tested versions"
 
-    This procedure was tested on 2026-11-19, and again from a fresh workspace on 2026-11-28, with:
+    This procedure was tested from a fresh workspace on 2026-12-03, with:
 
-    - Autoware: the `main` branch of every repository (`repositories/autoware.repos` with `repositories/autoware-nightly.repos` on top)
-    - Dev container image: `ghcr.io/autowarefoundation/autoware:universe-devel-cuda-jazzy` (built 2026-11-10)
-    - `autoware_carla_interface_v2`: the `main` branch from the Autoware Index (`jazzy` distribution)
-    - CARLA: the 1.0 nightly build of `ue58-dev` (commit `d93dfef63`), with the CARLA changes in [CARLA server requirements](#carla-server-requirements)
-    - `autoware_carla_scenario`: 28.1.1
+    - Autoware: the `main` branch of every repository (`repositories/autoware.repos` with `repositories/autoware-nightly.repos` on top; Autoware Universe at `d4b515f906`)
+    - Dev container image: `ghcr.io/autowarefoundation/autoware:universe-devel-cuda-jazzy` (built 2026-12-01)
+    - `autoware_carla_interface_v2`: the `main` branch from the Autoware Index (`jazzy` distribution, commit `f5fc3e6`)
+    - CARLA: the CARLA 1.0 release package (`CARLA_1.0.tar.gz` of 2026-11-17, commit `3ea166118`), unmodified, installed by `autoware_carla_scenario`
+    - `autoware_carla_scenario`: 30.5.10, with typesafe-carla 0.8.15
 
 ## Requirements
 
 - Ubuntu 24.04 on x86_64, with an NVIDIA GPU (CARLA recommends an RTX GPU and driver 550 or later)
 - Docker with the NVIDIA Container Toolkit
-- About 30 GiB of free disk space for CARLA, 20 GiB for the dev container image, and 10 GiB for the build
-- [`vcs2l`](https://github.com/ros-infrastructure/vcs2l) (`vcs`), [`pipx`](https://pipx.pypa.io/), the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) (`hf`), and [`uv`](https://docs.astral.sh/uv/)
+- About 15 GiB of free disk space for CARLA, 30 GiB for the dev container image, 10 GiB for the build, and 3 GiB for the models
+- [`vcs2l`](https://github.com/ros-infrastructure/vcs2l) (`vcs`), [`pipx`](https://pipx.pypa.io/), the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) (`hf`), [`uv`](https://docs.astral.sh/uv/), and [Ansible](https://github.com/autowarefoundation/autoware/tree/main/ansible) for the models
 
 ### CARLA server requirements
 
-Two changes to CARLA's ROS 2 interface are needed with current Autoware:
+The CARLA 1.0 release package works with Autoware's `main` branch as it is. Two changes matter if you use another CARLA build or another Autoware:
 
-- [carla-simulator/carla#10206](https://github.com/carla-simulator/carla/pull/10206) (open as of 2026-11-19): without it, the LiDAR's `azimuth` field runs against the scan direction, and the ring outlier filter of Autoware Universe 0.53 or later drops every point. Localization then never initializes, and the pose initializer reports `align server failed`.
-- [carla-simulator/carla#10216](https://github.com/carla-simulator/carla/pull/10216) (merged on 2026-11-12, so nightly builds after that date have it): without it, CARLA's native vehicle interface does not receive the commands of `control_command_gate`, and the ego does not move. Without it, use the client-side vehicle interface instead (see [Run a sample scenario](#run-a-sample-scenario)).
-
-Until #10206 is merged, build CARLA's ROS 2 library (`libcarla-ros2-native.so`) from that pull request and replace the one in the package at `CarlaUnreal/Plugins/Carla/Binaries/Linux/`.
+- [carla-simulator/carla#10216](https://github.com/carla-simulator/carla/pull/10216) is in the 1.0 package. Without it, CARLA's native vehicle interface does not receive the commands of `control_command_gate`, and the ego does not move. On a server without it, use the client-side vehicle interface (see [Run a sample scenario](#run-a-sample-scenario)).
+- [carla-simulator/carla#10206](https://github.com/carla-simulator/carla/pull/10206) is not in the 1.0 package: it was merged into `ue58-dev` on 2026-11-23. Without it, the LiDAR's `azimuth` field runs against the scan direction. Autoware's `main` branch does not need it, because its ring outlier filter accepts either direction since [autowarefoundation/autoware_universe#13660](https://github.com/autowarefoundation/autoware_universe/pull/13660) (merged on 2026-11-25). With an Autoware Universe release from 0.53.0 on that does not have #13660, the filter drops every point, localization never initializes, and the pose initializer reports `align server failed`. With such a release, you need a CARLA build with #10206 and the LiDAR attributes `azimuth_direction: clockwise`, `azimuth_range_start: 0.0`, and `azimuth_range_end: 360.0` in the sensor kit (`autoware_carla_interface_v2`'s `sensor_kit_file`).
 
 ## Set up the workspace
 
@@ -113,35 +111,64 @@ hf download AutowareFoundation/carla-ue5-maps --repo-type dataset \
   --local-dir ~/autoware_data/maps
 ```
 
-The map is placed in `~/autoware_data/maps/autoware_maps/Town10HD_Opt`. The dev container mounts `~/autoware_data` at `/home/aw/autoware_data`, and `autoware_carla_scenario` finds the map at the same place.
+The map is placed in `~/autoware_data/maps/autoware_maps/Town10HD_Opt`. The dev container mounts `~/autoware_data` at `/home/aw/autoware_data`, where Autoware reads it. `autoware_carla_scenario` reads the same dataset at the revision it pins, which it clones into `~/autoware_data/maps/.repos` on first use. The lanelets that this page uses are the same in both revisions.
 
 !!! warning
 
     Use this revision or a later one. The `demo_artifacts` Ansible role downloads revision `682ddd4`, which has no traffic lights or stop lines. With it, `autoware_carla_interface_v2` cannot match CARLA's traffic lights to the map, and logs `Traffic lights: 0 of 15 assigned to Autoware groups`.
 
-## Start CARLA
+## Download the models
 
-1. Install CARLA. The [`carla` Ansible role](https://github.com/autowarefoundation/autoware/tree/main/ansible/roles/carla) downloads CARLA 1.0 or the nightly build to `~/autoware_simulation/carla/<version>`:
+Download the models of Autoware's perception stack to `~/autoware_data/ml_models` with the [`artifacts` Ansible role](https://github.com/autowarefoundation/autoware/tree/main/ansible/roles/artifacts) (about 2.5 GiB). Without them, Autoware does not start, and its launch fails with `No such file or directory: '/home/aw/autoware_data/ml_models/lidar_centerpoint/base/ml_package.param.yaml'`.
+
+```bash
+cd ~/autoware
+ansible-galaxy collection install -f -r "ansible-galaxy-requirements.yaml"
+ansible-playbook autoware.dev_env.install_dev_env --tags artifacts -e "data_dir=$HOME/autoware_data/ml_models" --ask-become-pass
+```
+
+## Set up autoware_carla_scenario and CARLA
+
+`autoware_carla_scenario` runs the scenarios, and also installs the CARLA server that matches its CARLA client.
+
+1. Set up `autoware_carla_scenario` on the host. Its lock file pins the CARLA client, typesafe-carla 0.8.15, whose CARLA 1.0 client is built from CARLA's `1.0` tag.
 
    ```bash
-   cd ~/autoware
-   ansible-galaxy collection install -f -r "ansible-galaxy-requirements.yaml"
-   ansible-playbook autoware.dev_env.install_dev_env --tags carla -e carla__version=nightly --ask-become-pass
+   git clone -b v30.5.10 https://github.com/autowarefoundation/autoware_carla_scenario.git ~/autoware_carla_scenario
+   cd ~/autoware_carla_scenario
+   uv sync
    ```
 
-   Apply the changes in [CARLA server requirements](#carla-server-requirements) to the installed package.
+2. Install CARLA. `scenario-setup --auto` downloads the CARLA package that the selected client was built from: the CARLA 1.0 release (`CARLA_1.0.tar.gz`, 14 GB) for the default client. It unpacks the package while downloading, to `~/.autoware_carla_scenario/bin/carla` (about 15 GiB).
 
-2. Raise the UDP socket buffers to 64 MB. Without this, the LiDAR stream overruns them.
+   ```bash
+   uv run scenario-setup --auto
+   ```
+
+   ```text
+   CARLA for typesafe-carla's 1.0 client: the CARLA 1.0 release (client: 1.0 at 3ea166118d2c)
+   CARLA package: https://downloads.carlasim.com/Linux/CARLA_1.0.tar.gz
+   ...
+   CARLA launcher: /home/<user>/.autoware_carla_scenario/bin/carla/CarlaUnreal.sh
+   ```
+
+   `TYPESAFE_CARLA_CARLA_REF` selects the client, and so the server that `--auto` pairs with it. `autoware_carla_scenario` and `autoware_carla_interface_v2` both default to `1.0`, so leave it unset for this page. With `TYPESAFE_CARLA_CARLA_REF=ue58-dev`, `--auto` installs the CARLA nightly build that the client was built from instead, and you need that variable for every run. Running `scenario-setup --auto` again keeps a current install, and prints `is up to date`.
+
+   The `carla` Ansible role of the Autoware repository still downloads an older CARLA 1.0 package, of 2026-11-02, that does not match this client.
+
+## Start CARLA
+
+1. Raise the UDP socket buffers to 64 MB. Without this, the LiDAR stream overruns them.
 
    ```bash
    sudo sysctl -w net.core.rmem_max=67108864 net.core.wmem_max=67108864
    ```
 
-3. Start the server with ROS 2. Use the same Cyclone DDS configuration as the dev container (`~/cyclonedds.xml` in the container, which uses the loopback interface only), so that `/clock` and the sensor data reach Autoware. Copy it from the container to the host, then start CARLA:
+2. Start the server with ROS 2. Use the same Cyclone DDS configuration as the dev container (`~/cyclonedds.xml` in the container, which uses the loopback interface only), so that `/clock` and the sensor data reach Autoware. Copy it from the container to the host, then start CARLA:
 
    ```bash
    docker cp autoware-autoware-devel-1:/home/aw/cyclonedds.xml ~/cyclonedds.xml
-   cd ~/autoware_simulation/carla/nightly
+   cd ~/.autoware_carla_scenario/bin/carla
    CYCLONEDDS_URI=file://$HOME/cyclonedds.xml ./CarlaUnreal.sh --ros2 -rmw=cyclonedds -RenderOffScreen -nosound
    ```
 
@@ -151,30 +178,18 @@ The map is placed in `~/autoware_data/maps/autoware_maps/Town10HD_Opt`. The dev 
 
 `autoware_carla_scenario` runs a scenario and starts a fresh Autoware for it: its Docker launcher runs `autoware_carla_interface_v2`'s `autoware_carla_scenario.launch.xml` in a container made from the dev container image, with the workspace mounted. The `scenario_bridge` node in that container initializes localization, sets the route, and engages Autoware through the AD API.
 
-!!! note
-
-    The Docker launcher installs the workspace's dependencies into an image of its own. With the dev container images that have the Python virtual environment, this needs `autoware_carla_scenario` 28.1.1 or later ([autowarefoundation/autoware_carla_scenario#2197](https://github.com/autowarefoundation/autoware_carla_scenario/pull/2197)).
-
-1. Set up `autoware_carla_scenario` on the host. CARLA 1.0 needs typesafe-carla 0.8.7 or later.
+1. List the right turns of `Town10HD_Opt`. The example scenarios name lanelets of another map by default, so a run on `Town10HD_Opt` gives the lanelets of one of these cases.
 
    ```bash
-   git clone -b v28.1.1 https://github.com/autowarefoundation/autoware_carla_scenario.git ~/autoware_carla_scenario
    cd ~/autoware_carla_scenario
-   uv sync
-   uv pip install "typesafe-carla>=0.8.7,<0.9"
-   ```
-
-2. List the right turns of `Town10HD_Opt`. The example scenarios name lanelets of another map by default, so a run on `Town10HD_Opt` gives the lanelets of one of these cases.
-
-   ```bash
-   TYPESAFE_CARLA_CARLA_REF=1.0 uv run --no-sync scenario-expand \
+   uv run --no-sync scenario-expand \
      scenario=intersection_passing/right_turn map=town10hd_opt
    ```
 
-3. Run the first case, a right turn from lanelet 3235 into lanelet 1281. Replace `~/autoware` with your workspace.
+2. Run the first case, a right turn from lanelet 3235 into lanelet 1281. Replace `~/autoware` with your workspace.
 
    ```bash
-   TYPESAFE_CARLA_CARLA_REF=1.0 uv run --no-sync scenario \
+   uv run --no-sync scenario \
      scenario=intersection_passing/right_turn map=town10hd_opt \
      ego.spawn_lanelet_id=3235 ego.spawn_s=7.0 \
      'scenario.expected_route_lanelet_ids=[4766,1281]' \
@@ -193,21 +208,23 @@ The map is placed in `~/autoware_data/maps/autoware_maps/Town10HD_Opt`. The dev 
 
    | Setting                                | Why                                                                                                                                                                                                    |
    | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-   | `TYPESAFE_CARLA_CARLA_REF=1.0`         | Selects the LibCarla of CARLA 1.0 in typesafe_carla                                                                                                                                                    |
    | `ego.goal_lanelet_id`, `ego.goal_s`    | Puts the goal 70 m into lanelet 1281. With the scenario's default goal, right after the turn, Autoware's goal planner finds no pull-over path and keeps the ego stopped before the junction            |
    | `ego.vehicle_type=vehicle.lincoln.mkz` | The vehicle that CARLA tuned the steering of its Autoware interface for                                                                                                                                |
    | `ego.native_autoware_interface=true`   | CARLA applies Autoware's control and publishes the vehicle status. Set `false` to let `autoware_carla_interface_v2` do it from the client, for example on a server without carla-simulator/carla#10216 |
    | `server.max_tick_rate_hz=20`           | Runs the simulation at about real time, as Autoware expects                                                                                                                                            |
    | `autoware.launcher.build=never`        | Uses the workspace that you built in the dev container. Leave it out to let the launcher build a workspace without `install/`                                                                          |
 
-   The first run builds the dependency image (`autoware-carla-scenario-deps:<digest>`), which takes a few minutes. Autoware then takes about 50 seconds to start and localize, and the scenario starts:
+   The first run builds the dependency image (`autoware-carla-scenario-deps:<digest>`), which takes a minute or more. Autoware then takes about a minute to start, localize, and report ready, and the scenario starts:
 
    ```text
-   The Autoware stack took the mission after 47.0 s; waiting, still at about real time, for it to localize
+   The Autoware stack took the mission after 19.2 s; waiting, still at about real time, for it to localize
+   Autoware reported in via ReportReadiness (localized, not ready yet)
    Autoware reported ready via ReportReadiness
    [IntersectionPassingScenario] === Tick loop start ===
-   [IntersectionPassingScenario] Result: PASSED — Entity 'Ego' is on road '5' (any lane) (s=0.20, t=-1.51) at 22.00s (22.00s)
+   [IntersectionPassingScenario] Result: PASSED — Entity 'Ego' is on road '5' (any lane) (s=0.00, t=-1.66) at 20.85s (20.85s)
    ```
+
+   In the Autoware log, `autoware_carla_interface_v2` logs `Traffic lights: 15 of 15 assigned to Autoware groups`, and the pose initializer logs `align server succeeded`. The node also logs CARLA's `WARNING: Version mismatch detected`, because the client reports `1.0-3ea166118` and the server `1.0`. They are the same release, and the warning is harmless.
 
    The results and the logs, including the output of Autoware (`autoware-000-intersection_passing.log`), are written under `outputs/<date>/<time>/`.
 
@@ -217,12 +234,13 @@ The map is placed in `~/autoware_data/maps/autoware_maps/Town10HD_Opt`. The dev 
 
 ## Troubleshooting
 
-| Symptom                                                                                                                     | Cause and fix                                                                                                                                                |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `took the mission but did not report in`, and `align server failed` in the Autoware log                                     | CARLA without carla-simulator/carla#10206. See [CARLA server requirements](#carla-server-requirements)                                                       |
-| The ego does not move after Autoware engages                                                                                | CARLA without carla-simulator/carla#10216 with `ego.native_autoware_interface=true`. Use a newer nightly build, or set `ego.native_autoware_interface=false` |
-| `Installing the dependencies of ... failed`, and `Could not find an activated virtualenv (required)` in `autoware-deps.log` | `autoware_carla_scenario` older than 28.1.1. See the note in [Run a sample scenario](#run-a-sample-scenario)                                                 |
-| `Traffic lights: 0 of 15 assigned to Autoware groups` in the Autoware log                                                   | The map has no traffic lights. See [Download the map](#download-the-map)                                                                                     |
-| `colcon build` fails with `Could not find a package configuration file provided by "ament_cmake_core"`                      | ROS 2 is not sourced in a shell started with `docker compose exec`. See [Build in the dev container](#build-in-the-dev-container)                            |
-| No `/clock` or sensor topics in the container                                                                               | CARLA started with `-ros2` instead of `--ros2`, or without the Cyclone DDS configuration of the dev container                                                |
-| The ego stops before the goal, and the goal planner logs `generated 0 pull over path candidates`                            | The goal is too close to the junction. Put it farther along the lane with `ego.goal_lanelet_id` and `ego.goal_s`                                             |
+| Symptom                                                                                                                              | Cause and fix                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `took the mission but did not report in`, and `align server failed` in the Autoware log                                              | An Autoware release without autowarefoundation/autoware_universe#13660. See [CARLA server requirements](#carla-server-requirements)                                                                                                                                                |
+| The ego does not move after Autoware engages                                                                                         | CARLA without carla-simulator/carla#10216 with `ego.native_autoware_interface=true`. Use the CARLA 1.0 release, or set `ego.native_autoware_interface=false`                                                                                                                       |
+| `The Autoware stack exited with code 1`, and `No such file or directory: '/home/aw/autoware_data/ml_models/...'` in the Autoware log | The models are missing. See [Download the models](#download-the-models)                                                                                                                                                                                                            |
+| `Installing the dependencies of ... failed`, and `Could not find an activated virtualenv (required)` in `autoware-deps.log`          | `autoware_carla_scenario` older than 28.1.1 ([autowarefoundation/autoware_carla_scenario#2197](https://github.com/autowarefoundation/autoware_carla_scenario/pull/2197)). Use the version in [Set up autoware_carla_scenario and CARLA](#set-up-autoware_carla_scenario-and-carla) |
+| `Traffic lights: 0 of 15 assigned to Autoware groups` in the Autoware log                                                            | The map has no traffic lights. See [Download the map](#download-the-map)                                                                                                                                                                                                           |
+| `colcon build` fails with `Could not find a package configuration file provided by "ament_cmake_core"`                               | ROS 2 is not sourced in a shell started with `docker compose exec`. See [Build in the dev container](#build-in-the-dev-container)                                                                                                                                                  |
+| No `/clock` or sensor topics in the container                                                                                        | CARLA started with `-ros2` instead of `--ros2`, or without the Cyclone DDS configuration of the dev container                                                                                                                                                                      |
+| The ego stops before the goal, and the goal planner logs `generated 0 pull over path candidates`                                     | The goal is too close to the junction. Put it farther along the lane with `ego.goal_lanelet_id` and `ego.goal_s`                                                                                                                                                                   |
