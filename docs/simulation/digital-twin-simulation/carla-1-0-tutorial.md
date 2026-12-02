@@ -154,6 +154,8 @@ ansible-playbook autoware.dev_env.install_dev_env --tags artifacts -e "data_dir=
 
    `TYPESAFE_CARLA_CARLA_REF` selects the client, and so the server that `--auto` pairs with it. `autoware_carla_scenario` and `autoware_carla_interface_v2` both default to `1.0`, so leave it unset for this page. With `TYPESAFE_CARLA_CARLA_REF=ue58-dev`, `--auto` installs the CARLA nightly build that the client was built from instead, and you need that variable for every run. Running `scenario-setup --auto` again keeps a current install, and prints `is up to date`.
 
+   To move to a newer `autoware_carla_scenario` release later, check out its tag and run `uv sync` and `uv run scenario-setup --auto` again. Each release pins its typesafe-carla in `uv.lock`. `--auto` replaces the CARLA install with the package that this client speaks to, and the Docker launcher installs the same typesafe-carla into its dependency image ([autowarefoundation/autoware_carla_scenario#2827](https://github.com/autowarefoundation/autoware_carla_scenario/pull/2827)), so that the server, `autoware_carla_scenario`, and `autoware_carla_interface_v2` stay on one client.
+
    The `carla` Ansible role of the Autoware repository still downloads an older CARLA 1.0 package, of 2026-11-02, that does not match this client.
 
 ## Start CARLA
