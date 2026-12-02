@@ -75,7 +75,7 @@ If not, download them with the [`artifacts`](https://github.com/autowarefoundati
 
    ```sh
    source ~/autoware/install/setup.bash
-   ros2 bag play ~/autoware_data/recordings/bags/sample-rosbag/ -r 0.2 -s sqlite3
+   ros2 bag play ~/autoware_data/recordings/bags/sample-rosbag/ -r 0.2
    ```
 
    > ⚠️ Due to the discrepancy between the timestamp in the `rosbag` and the current system timestamp, Autoware may generate warning messages in the terminal alerting to this mismatch. This is normal behavior.
