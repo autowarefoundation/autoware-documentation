@@ -55,12 +55,13 @@ All components of Autoware. With another configuration, you can test specific co
 
 <div class="aw-demo__actions" markdown>
 
-[:fa-cl-s fa-circle-arrow-right: AWSIM](digital-twin-simulation/awsim-tutorial.md){ .md-button .md-button--primary }
+[:fa-cl-s fa-circle-arrow-right: CARLA 1.0](digital-twin-simulation/carla-1-0-tutorial.md){ .md-button .md-button--primary }
+[:fa-cl-s fa-circle-arrow-right: AWSIM](digital-twin-simulation/awsim-tutorial.md){ .md-button }
 [:fa-cl-s fa-circle-arrow-right: AWSIM with Autoware Core](digital-twin-simulation/autoware-core-awsim/index.md){ .md-button }
 
 </div>
 
-Other simulators: [MORAI Sim: Drive](digital-twin-simulation/MORAI_Sim-tutorial.md), [CARLA](digital-twin-simulation/carla-tutorial.md), and [PanoSim](digital-twin-simulation/panosim-demo.md). To check that a simulator works with Autoware, run the [compatibility test](digital-twin-simulation/compatibility-test.md).
+Other simulators: [MORAI Sim: Drive](digital-twin-simulation/MORAI_Sim-tutorial.md), [CARLA 0.9](digital-twin-simulation/carla-tutorial.md), and [PanoSim](digital-twin-simulation/panosim-demo.md). To check that a simulator works with Autoware, run the [compatibility test](digital-twin-simulation/compatibility-test.md).
 { .aw-demo__more }
 
 </div>
