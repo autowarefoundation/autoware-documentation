@@ -19,7 +19,7 @@ CARLA 1.0 publishes the sensor data, the vehicle status, and `/clock` on Autowar
     - Dev container image: `ghcr.io/autowarefoundation/autoware:universe-devel-cuda-jazzy` (built 2026-12-01)
     - `autoware_carla_interface_v2`: the `main` branch from the Autoware Index (`jazzy` distribution, commit `f5fc3e6`)
     - CARLA: the CARLA 1.0 release package (`CARLA_1.0.tar.gz` of 2026-11-17, commit `3ea166118`), unmodified, installed by `autoware_carla_scenario`
-    - `autoware_carla_scenario`: 30.5.10, with typesafe-carla 0.8.15
+    - `autoware_carla_scenario`: 30.8.0, with typesafe-carla 0.8.15
 
 ## Requirements
 
@@ -134,14 +134,18 @@ ansible-playbook autoware.dev_env.install_dev_env --tags artifacts -e "data_dir=
 1. Set up `autoware_carla_scenario` on the host. Its lock file pins the CARLA client, typesafe-carla 0.8.15, whose CARLA 1.0 client is built from CARLA's `1.0` tag.
 
    ```bash
-   git clone -b v30.5.10 https://github.com/autowarefoundation/autoware_carla_scenario.git ~/autoware_carla_scenario
+   git clone -b v30.8.0 https://github.com/autowarefoundation/autoware_carla_scenario.git ~/autoware_carla_scenario
    cd ~/autoware_carla_scenario
    uv sync
    ```
 
 2. Install CARLA. `scenario-setup --auto` downloads the CARLA package that the selected client was built from: the CARLA 1.0 release (`CARLA_1.0.tar.gz`, 14 GB) for the default client. It unpacks the package while downloading, to `~/.autoware_carla_scenario/bin/carla` (about 15 GiB).
 
+   `scenario-setup` only downloads and unpacks the package; it does not install the system libraries that the CARLA server needs on the host. Install them first, as [CARLA's release Dockerfile](https://github.com/carla-simulator/carla/blob/3ea166118d2c3c094b13b15c5b7a66a9a279998d/Util/Docker/Release.Dockerfile) does.
+
    ```bash
+   sudo apt-get update
+   sudo apt-get install -y libomp5 libsdl2-2.0-0 libvulkan1 xdg-user-dirs
    uv run scenario-setup --auto
    ```
 
