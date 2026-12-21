@@ -98,7 +98,7 @@ The CARLA 1.0 release package works with Autoware's `main` branch as it is. Two 
    colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
    ```
 
-   On a machine with less than 32 GiB of memory, limit the parallel jobs, for example with `MAKEFLAGS=-j3` and `--parallel-workers 4`.
+   Limit the parallel jobs on a machine with less than 32 GiB of memory, or with less than about 2 GiB per hardware thread, for example with `MAKEFLAGS=-j4` and `--parallel-workers 4`. Without a limit, the build ran out of memory on a machine with 62 GiB and 32 hardware threads (`g++: fatal error: Killed signal terminated program cc1plus`).
 
 ## Download the map
 
@@ -164,13 +164,15 @@ ansible-playbook autoware.dev_env.install_dev_env --tags artifacts -e "data_dir=
 
 ## Start CARLA
 
-1. Raise the UDP socket buffers to 64 MB. Without this, the LiDAR stream overruns them.
+1. Make sure that the dev container is running (`docker ps` lists `autoware-autoware-devel-1`), and start it as in [Build in the dev container](#build-in-the-dev-container) if it is not, for example after a reboot. It runs with the host's network and turns on multicast on the loopback interface, which Cyclone DDS needs. The container that `autoware_carla_scenario` starts for Autoware cannot turn it on: without it, most Autoware processes exit right after launch.
+
+2. Raise the UDP socket buffers to 64 MB. Without this, the LiDAR stream overruns them.
 
    ```bash
    sudo sysctl -w net.core.rmem_max=67108864 net.core.wmem_max=67108864
    ```
 
-2. Start the server with ROS 2. Use the same Cyclone DDS configuration as the dev container (`~/cyclonedds.xml` in the container, which uses the loopback interface only), so that `/clock` and the sensor data reach Autoware. Copy it from the container to the host, then start CARLA:
+3. Start the server with ROS 2. Use the same Cyclone DDS configuration as the dev container (`~/cyclonedds.xml` in the container, which uses the loopback interface only), so that `/clock` and the sensor data reach Autoware. Copy it from the container to the host, then start CARLA:
 
    ```bash
    docker cp autoware-autoware-devel-1:/home/aw/cyclonedds.xml ~/cyclonedds.xml
@@ -249,4 +251,6 @@ ansible-playbook autoware.dev_env.install_dev_env --tags artifacts -e "data_dir=
 | `Traffic lights: 0 of 15 assigned to Autoware groups` in the Autoware log                                                            | The map has no traffic lights. See [Download the map](#download-the-map)                                                                                                                                                                                                           |
 | `colcon build` fails with `Could not find a package configuration file provided by "ament_cmake_core"`                               | ROS 2 is not sourced in a shell started with `docker compose exec`. See [Build in the dev container](#build-in-the-dev-container)                                                                                                                                                  |
 | No `/clock` or sensor topics in the container                                                                                        | CARLA started with `-ros2` instead of `--ros2`, or without the Cyclone DDS configuration of the dev container                                                                                                                                                                      |
+| Most Autoware processes exit at launch with `Failed to find a free participant index for domain 0`                                   | The loopback interface has no multicast (`selected interface "lo" is not multicast-capable`), for example after a reboot. Start the dev container, then restart CARLA. See [Start CARLA](#start-carla)                                                                             |
+| `colcon build` fails with `g++: fatal error: Killed signal terminated program cc1plus`                                               | Out of memory. Limit the parallel jobs. See [Build in the dev container](#build-in-the-dev-container)                                                                                                                                                                              |
 | The ego stops before the goal, and the goal planner logs `generated 0 pull over path candidates`                                     | The goal is too close to the junction. Put it farther along the lane with `ego.goal_lanelet_id` and `ego.goal_s`                                                                                                                                                                   |
