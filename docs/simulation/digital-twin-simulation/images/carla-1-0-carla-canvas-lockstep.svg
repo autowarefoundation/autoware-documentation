@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-labelledby="carla-1-0-carla-canvas-lockstep-title">
+  <title id="carla-1-0-carla-canvas-lockstep-title">
+    The scenario runner ticks CARLA, which steps and publishes LiDAR, the clock, and the vehicle status to Autoware; then the runner asks the renderer for the front camera, which the world model
+    generates from the scene and publishes to LatentDrive before the next tick, and Autoware drives the ego with LatentDrive's plan.
+  </title>
+  <style data-aw-standalone="">
+    svg { --aw-c-cyan: #0098c7; --aw-c-indigo: var(--aw-indigo); --aw-cyan: #00c8ff; --aw-d-accent: var(--aw-c-cyan); --aw-d-bg: color-mix(in
+    srgb, var(--aw-c-indigo) 2%, var(--md-default-bg-color)); --aw-d-fg: var(--md-default-fg-color); --aw-d-line: #8d90a3; --aw-d-muted: var(--md-default-fg-color--light); --aw-d-node: var(--md-default-bg-color); --aw-d-node-stroke: color-mix(in
+    srgb, var(--aw-c-indigo) 45%, transparent); --aw-flow-tone: 22%; --aw-glass-a: #ffffffd9; --aw-glass-b: #f0f6ff8c; --aw-halo-opacity: 0.22; --aw-heading-font-family: Outfit, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; --aw-indigo: #3f2ee3; --md-code-font-family: Roboto
+    Mono, ui-monospace, monospace; --md-default-bg-color: #fff; --md-default-fg-color: #000000de; --md-default-fg-color--light: #0000008c; font-family: var(--aw-heading-font-family); background-color: var(--aw-d-bg, #fff); } .aw-d-arrow {
+  fill: var(--aw-d-line);
+} .aw-d-arrow--accent {
+  fill: var(--aw-d-accent);
+} text {
+  font-size: 14px;
+  fill: var(--aw-d-fg);
+} .lbl {
+  font-weight: 600;
+} .sub {
+  font-size: 12px;
+  fill: var(--aw-d-muted);
+} .code {
+  font-family: var(--md-code-font-family);
+  font-size: 12px;
+} .ttl {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--aw-d-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+} .edge-lbl {
+  font-size: 12px;
+  fill: var(--aw-d-muted);
+  paint-order: stroke;
+  stroke: var(--aw-d-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+} .edge {
+  fill: none;
+  stroke: var(--aw-d-line);
+  stroke-width: 1.6;
+  marker-end: url("#aw-arrow");
+} .edge.accent {
+  stroke: var(--aw-d-accent);
+  stroke-width: 2;
+  marker-end: url("#aw-arrow-accent");
+} .aw-glass-a {
+  stop-color: var(--aw-glass-a);
+} .aw-glass-b {
+  stop-color: var(--aw-glass-b);
+} .aw-dot {
+  fill: var(--aw-d-fg);
+  opacity: 0.12;
+} .dots {
+  fill: url("#aw-dots");
+} .halo {
+  fill: url("#aw-grad-halo");
+  opacity: var(--aw-halo-opacity);
+} .halo.cyan {
+  fill: url("#aw-grad-halo-cyan");
+} .glass-panel {
+  fill: url("#aw-grad-glass");
+  stroke: color-mix(in srgb, var(--aw-c-cyan) 45%, transparent);
+  stroke-width: 1.5;
+} .card {
+  fill: var(--aw-d-node);
+  stroke: var(--aw-d-node-stroke);
+  stroke-width: 1.2;
+  filter: url("#aw-shadow");
+} .card.ai {
+  fill: color-mix(in srgb, var(--aw-cyan) 8%, var(--aw-d-node));
+  stroke: color-mix(in srgb, var(--aw-c-cyan) 65%, transparent);
+} .flow {
+  fill: none;
+  stroke: color-mix(in srgb, var(--aw-d-line) var(--aw-flow-tone), #fff);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 6 44;
+  animation: aw-flow 2.4s linear infinite;
+} .flow.flow-accent {
+  stroke: color-mix(in srgb, var(--aw-d-accent) var(--aw-flow-tone), #fff);
+} .edge.head, .edge.accent.head, .traj.head, .route.head {
+  stroke: none;
+} @keyframes aw-flow {
+  from {
+    stroke-dashoffset: 6;
+  }
+
+  to {
+    stroke-dashoffset: -94;
+  }
+} @media (prefers-reduced-motion: reduce) {.flow {
+    display: none;
+    animation: none;
+  }}
+  </style>
+  <defs data-aw-standalone="">
+    <marker id="aw-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="aw-d-arrow" d="M0,0.5 L10,5 L0,9.5 z"/>
+    </marker>
+    <marker id="aw-arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="aw-d-arrow aw-d-arrow--accent" d="M0,0.5 L10,5 L0,9.5 z"/>
+    </marker>
+    <pattern id="aw-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle class="aw-dot" cx="2" cy="2" r="1.1"/>
+    </pattern>
+    <linearGradient id="aw-grad-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" class="aw-glass-a"/>
+      <stop offset="1" class="aw-glass-b"/>
+    </linearGradient>
+    <radialGradient id="aw-grad-halo">
+      <stop offset="0" stop-color="#3f2ee3" stop-opacity="1"/>
+      <stop offset="1" stop-color="#3f2ee3" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aw-grad-halo-cyan">
+      <stop offset="0" stop-color="#00c8ff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#00c8ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="aw-shadow" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#00002a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Background: a faint dot grid and soft glows -->
+  <rect class="dots" x="0" y="0" width="900" height="420"/>
+  <circle class="halo" cx="200" cy="120" r="110"/>
+  <circle class="halo cyan" cx="440" cy="230" r="100"/>
+  <circle class="halo cyan" cx="740" cy="220" r="100"/>
+
+  <!-- The host -->
+  <rect class="glass-panel" x="16" y="16" width="560" height="388" rx="22"/>
+  <text class="ttl" x="40" y="44">Host</text>
+
+  <rect class="card" x="40" y="64" width="250" height="78" rx="14"/>
+  <text class="lbl" x="56" y="86" dominant-baseline="central">Scenario runner</text>
+  <text class="code" x="56" y="106" dominant-baseline="central">autoware_carla_scenario</text>
+  <text class="sub" x="56" y="125" dominant-baseline="central">Ticks the world, waits for camera0</text>
+
+  <rect class="card ai" x="320" y="170" width="236" height="110" rx="14"/>
+  <text class="lbl" x="336" y="194" dominant-baseline="central">Renderer</text>
+  <text class="code" x="336" y="214" dominant-baseline="central">carla-canvas serve</text>
+  <text class="sub" x="336" y="236" dominant-baseline="central">cosmos-canvas with</text>
+  <text class="sub" x="336" y="254" dominant-baseline="central">Cosmos3-Nano-Sim-Auto</text>
+
+  <rect class="card" x="40" y="306" width="250" height="78" rx="14"/>
+  <text class="lbl" x="56" y="330" dominant-baseline="central">CARLA 1.0 server</text>
+  <text class="sub" x="56" y="350" dominant-baseline="central">Simulates the world</text>
+
+  <!-- The dev container -->
+  <rect class="glass-panel" x="600" y="16" width="284" height="388" rx="22"/>
+  <text class="ttl" x="624" y="44">Jazzy dev container</text>
+
+  <rect class="card" x="624" y="64" width="236" height="78" rx="14"/>
+  <text class="lbl" x="640" y="86" dominant-baseline="central">Interface</text>
+  <text class="code" x="640" y="106" dominant-baseline="central">autoware_carla_interface_v2</text>
+  <text class="sub" x="640" y="125" dominant-baseline="central">Sensor kit, traffic-light states</text>
+
+  <rect class="card ai" x="624" y="170" width="236" height="110" rx="14"/>
+  <text class="lbl" x="640" y="194" dominant-baseline="central">LatentDrive</text>
+  <text class="code" x="640" y="214" dominant-baseline="central">autoware_latent_drive_bridge</text>
+  <text class="code" x="640" y="232" dominant-baseline="central">latentdrive_node</text>
+  <text class="sub" x="640" y="254" dominant-baseline="central">Plans from camera0</text>
+
+  <rect class="card" x="624" y="320" width="236" height="64" rx="14"/>
+  <text class="lbl" x="640" y="342" dominant-baseline="central">Autoware</text>
+  <text class="sub" x="640" y="362" dominant-baseline="central">Picks the trajectory, controls</text>
+
+  <!-- 1. The runner ticks the world and asks for camera0 -->
+  <path class="edge accent" d="M120 142 V306"/>
+  <path class="flow flow-accent" pathLength="100" d="M120 142 V302"/>
+  <path class="edge accent head" d="M120 142 V306"/>
+  <text class="edge-lbl" x="120" y="222" text-anchor="middle" dominant-baseline="central">1. Tick</text>
+
+  <path class="edge accent" d="M290 103 H438 V170"/>
+  <path class="flow flow-accent" pathLength="100" d="M290 103 H438 V166"/>
+  <path class="edge accent head" d="M290 103 H438 V170"/>
+  <text class="edge-lbl" x="364" y="87" text-anchor="middle" dominant-baseline="central">2. Render, wait</text>
+
+  <!-- 2. The renderer publishes the generated camera -->
+  <path class="edge accent" d="M556 225 H624"/>
+  <path class="flow flow-accent" pathLength="100" d="M556 225 H620"/>
+  <path class="edge accent head" d="M556 225 H624"/>
+  <text class="edge-lbl" x="590" y="207" text-anchor="middle" dominant-baseline="central">2. camera0</text>
+
+  <!-- The light states for the control images -->
+  <path class="edge" d="M624 124 H500 V170"/>
+  <text class="edge-lbl" x="560" y="140" text-anchor="middle" dominant-baseline="central">light states</text>
+
+  <!-- 3. CARLA publishes the other sensors; Autoware drives the ego -->
+  <path class="edge" d="M290 336 H624"/>
+  <text class="edge-lbl" x="457" y="320" text-anchor="middle" dominant-baseline="central">1. LiDAR, /clock, vehicle status</text>
+  <path class="edge" d="M624 364 H290"/>
+  <text class="edge-lbl" x="457" y="380" text-anchor="middle" dominant-baseline="central">Control</text>
+
+  <path class="edge" d="M742 280 V320"/>
+  <text class="edge-lbl" x="742" y="300" text-anchor="middle" dominant-baseline="central">Candidates</text>
+</svg>

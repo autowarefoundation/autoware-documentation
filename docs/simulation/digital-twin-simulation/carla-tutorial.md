@@ -60,6 +60,13 @@ An addition package to `carla_ros_bridge` to connect CARLA simulator to Autoware
 - Project Link: [carla_autoware_bridge](https://github.com/Robotics010/carla_autoware_bridge)
 - Tutorial: [https://github.com/Robotics010/carla_autoware_bridge/blob/master/getting-started.md](https://github.com/Robotics010/carla_autoware_bridge/blob/master/getting-started.md)
 
+### carla_canvas
+
+Takes some of CARLA 1.0's sensors over and has a renderer outside CARLA draw them, for example a world model or 3D Gaussian Splatting, then publishes them on the sensors' ROS 2 topics. The next simulation step waits until the rendered data is out.
+
+- Project Link: [carla_canvas](https://github.com/autowarefoundation/carla_canvas), and the world-model renderers of [cosmos-canvas](https://github.com/autowarefoundation/cosmos-canvas)
+- Tutorial: [Rendering CARLA 1.0 sensors with carla_canvas](carla-1-0-carla-canvas.md)
+
 ### open_planner
 
 Integrated open source planner and related tools for autonomous navigation of autonomous vehicle and mobile robots
