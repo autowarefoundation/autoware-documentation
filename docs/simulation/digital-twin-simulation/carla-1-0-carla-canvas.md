@@ -337,6 +337,7 @@ The renderer loads the model when the scenario loads the world. Leave it running
 - **Traffic lights in the image.** The generated camera shows the state of a light only when the light is about 25 pixels tall or more in the image. The lights at the far side of a junction are about 10 pixels tall and rarely show it. LatentDrive sees the lights only in the camera, so it does not stop for a red light by itself. Autoware's trajectory modifier stops at red lights from the states that the interface publishes.
 - **Speed.** The world model is slower than real time, so the scenario runs slower than real time too.
 - **Start assist.** The public LatentDrive model was trained on driving data from Japan, and from a standstill it plans to stay where it is. While the ego is slower than 1.5 m/s, the bridge follows the route centerline at the start-assist speed instead of LatentDrive's plan.
+- **Crossing traffic.** The sample scenario sets every traffic light to green and freezes it. With `background_traffic.enabled=true`, the cars on the crossing roads also have green and can drive into a junction in front of the ego. Autoware's autonomous emergency braking then slows the ego down, but a collision can still happen. Without background traffic, no cars cross, but the world model then has no other cars to draw.
 
 ## Troubleshooting
 
