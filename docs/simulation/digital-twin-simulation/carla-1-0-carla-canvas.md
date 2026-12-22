@@ -8,6 +8,13 @@ This page renders Autoware's front camera with [`cosmos-canvas`](https://github.
 
 It builds on [CARLA 1.0 with autoware_carla_interface_v2](carla-1-0-tutorial.md). Follow that page first, and make sure that its sample scenario passes.
 
+!!! warning "Work in progress"
+
+    Many parts of this page are still a work in progress. It depends on changes that are not merged yet, and it will be rewritten once they are:
+
+    - [autowarefoundation/autoware_latent_drive#7](https://github.com/autowarefoundation/autoware_latent_drive/pull/7) adds `autoware_latent_drive_bridge` and `autoware_launch.patch`. Until it is merged, the `git apply` step in [Set up the workspace](#set-up-the-workspace) fails, because the `main` branch does not have the patch.
+    - The `latentdrive` planning setting is not in `autoware_launch` yet, so this page applies it as a patch. Once it is merged into `autoware_launch`, the patch step will be removed.
+
 !!! note "Tested versions"
 
     This procedure was tested on 2026-12-21, with:
