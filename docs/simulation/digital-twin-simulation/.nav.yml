@@ -5,5 +5,6 @@ nav:
   - MORAI_Sim-tutorial.md
   - carla-tutorial.md
   - CARLA 1.0 simulator: carla-1-0-tutorial.md
+  - carla_canvas on CARLA 1.0: carla-1-0-carla-canvas.md
   - panosim-demo.md
   - compatibility-test.md
