@@ -206,6 +206,10 @@ In the test, the topics had these publishers and rates:
 
 The vehicle drove 60 m at up to 4.4 m/s. The position of Autoware stayed within 3 cm of the driven path for 95% of the time, and `mrm_state` stayed `NORMAL` (`state: 1`).
 
+This video shows a run of this procedure:
+
+[![Hardware-in-the-loop simulation demo with Autoware x CARLA](https://img.youtube.com/vi/IpmhgmGcadE/maxresdefault.jpg)](https://youtu.be/IpmhgmGcadE)
+
 ## Troubleshooting
 
 | Symptom                                                                                                           | Cause and fix                                                                                                                      |
