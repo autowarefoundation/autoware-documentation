@@ -18,7 +18,7 @@ It builds on [CARLA 1.0 with autoware_carla_interface_v2](carla-1-0-tutorial.md)
     - `autoware_carla_scenario`: 31.13.1, with `typesafe-carla` 0.15.1
     - CARLA: the CARLA 1.0 release (`3ea1661`), installed as on the CARLA 1.0 page
     - `carla-canvas`: 0.4.0
-    - `cosmos-canvas`: `780883f`
+    - `cosmos-canvas`: 0.3.0, run on the H100 machine below on 2026-12-23 (on this machine, `780883f`)
     - Cosmos3-Nano-Sim-Auto: revision `c3fa137`, run with [FlashDreams](https://github.com/NVIDIA/flashdreams) `5b23817`
     - The renderer of the world model's control images: [NVIDIA/cosmos](https://github.com/NVIDIA/cosmos) `0f3f45a` (`skills/cosmos3-inference-simulation-auto/scripts/wsm`)
     - LatentDrive: v1.0.0, `autoware_latent_drive` `6462dab` with `autoware_latent_drive_bridge`
@@ -128,18 +128,16 @@ The renderer runs on the host, in a Python environment of its own on top of Flas
    git -C flashdreams checkout 5b23817
    (cd flashdreams && uv sync --frozen --inexact --python 3.12 \
      --package flashdreams-cosmos3-nano-sim-auto --package flashdreams --group cuda13)
-   git clone https://github.com/autowarefoundation/cosmos-canvas.git
-   git -C cosmos-canvas checkout 780883f
    git clone --filter=blob:none --sparse https://github.com/NVIDIA/cosmos.git
    git -C cosmos checkout 0f3f45a
    git -C cosmos sparse-checkout set skills/cosmos3-inference-simulation-auto/scripts/wsm
    uv venv -p flashdreams/.venv/bin/python canvas-venv
    SP=canvas-venv/lib/python3.12/site-packages
    echo "import site; site.addsitedir('$PWD/flashdreams/.venv/lib/python3.12/site-packages')" > $SP/zz_flashdreams.pth
-   printf '%s\n' $PWD/cosmos/skills/cosmos3-inference-simulation-auto/scripts/wsm $PWD/cosmos-canvas \
-     > $SP/cosmos_canvas_src.pth
-   uv pip install -p canvas-venv/bin/python 'carla-canvas[ros]==0.4.0' 'roadgen>=0.46' 'moderngl>=5.10' 'python-pycg>=0.7' \
-     mpire minio 'shapely>=2.1' hydra-core omegaconf termcolor webdataset trimesh imageio matplotlib pyquaternion ray
+   echo $PWD/cosmos/skills/cosmos3-inference-simulation-auto/scripts/wsm > $SP/cosmos_auto_src.pth
+   uv pip install -p canvas-venv/bin/python cosmos-canvas==0.3.0 'carla-canvas[ros]==0.4.0' 'roadgen>=0.46' \
+     'moderngl>=5.10' 'python-pycg>=0.7' mpire minio 'shapely>=2.1' hydra-core omegaconf termcolor webdataset \
+     trimesh imageio matplotlib pyquaternion ray
    ```
 
 ## Set up carla_canvas for the scenario runner and the interface
