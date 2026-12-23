@@ -4,6 +4,8 @@ This page runs Autoware on [CARLA 1.0](https://github.com/carla-simulator/carla/
 
 CARLA 1.0 publishes the sensor data, the vehicle status, and `/clock` on Autoware's topics itself, and applies Autoware's control commands to the ego vehicle. `autoware_carla_interface_v2` is the client node that is left: it attaches to the ego, spawns the sensor kit on it, and publishes the traffic-light states. The package is registered in the [Autoware Index](https://github.com/autowarefoundation/autoware-index), so you add it to the workspace with [`aw-index-cli`](https://github.com/autowarefoundation/aw-index-cli).
 
+To test the sensor drivers in the loop as well, set up this page first, and then see [CARLA 1.0 with HILS](carla-1-0-hils-tutorial.md).
+
 | Component                     | Runs on             | Role                                                                                                      |
 | ----------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------- |
 | CARLA 1.0 server              | Host                | Simulates the world. Started with `--ros2`, it talks to Autoware over ROS 2                               |
