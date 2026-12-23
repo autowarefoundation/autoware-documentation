@@ -8,13 +8,6 @@ This page renders Autoware's front camera with [`cosmos-canvas`](https://github.
 
 It builds on [CARLA 1.0 with autoware_carla_interface_v2](carla-1-0-tutorial.md). Follow that page first, and make sure that its sample scenario passes.
 
-!!! warning "Work in progress"
-
-    Many parts of this page are still a work in progress. It depends on changes that are not merged yet, and it will be rewritten once they are:
-
-    - [autowarefoundation/autoware_latent_drive#7](https://github.com/autowarefoundation/autoware_latent_drive/pull/7) adds `autoware_latent_drive_bridge` and `autoware_launch.patch`. Until it is merged, the `git apply` step in [Set up the workspace](#set-up-the-workspace) fails, because the `main` branch does not have the patch.
-    - The `latentdrive` planning setting is not in `autoware_launch` yet, so this page applies it as a patch. Once it is merged into `autoware_launch`, the patch step will be removed.
-
 !!! note "Tested versions"
 
     This procedure was tested on 2026-12-21, with:
@@ -28,11 +21,9 @@ It builds on [CARLA 1.0 with autoware_carla_interface_v2](carla-1-0-tutorial.md)
     - `cosmos-canvas`: `780883f`
     - Cosmos3-Nano-Sim-Auto: revision `c3fa137`, run with [FlashDreams](https://github.com/NVIDIA/flashdreams) `5b23817`
     - The renderer of the world model's control images: [NVIDIA/cosmos](https://github.com/NVIDIA/cosmos) `0f3f45a` (`skills/cosmos3-inference-simulation-auto/scripts/wsm`)
-    - LatentDrive: v1.0.0, `autoware_latent_drive` `80581ca` with `autoware_latent_drive_bridge`
+    - LatentDrive: v1.0.0, `autoware_latent_drive` `6462dab` with `autoware_latent_drive_bridge`
 
     It also passed on three NVIDIA H100 GPUs with Autoware `cf234ae`, `autoware_launch` `3cdf4d2`, and the `ue58-dev` nightly build of CARLA of 2026-12-15 (`364e65b`), after Autoware's CUDA packages were rebuilt for the H100 (see [Troubleshooting](#troubleshooting)).
-
-    <!-- TODO: update the autoware_latent_drive line once autowarefoundation/autoware_latent_drive#7 and #8 are merged and released. -->
 
 ## How it works
 
@@ -84,11 +75,12 @@ Set up the workspace as in [Set up the workspace](carla-1-0-tutorial.md#set-up-t
 ```bash
 cd ~/autoware/src
 git clone https://github.com/autowarefoundation/autoware_latent_drive.git
+git -C autoware_latent_drive checkout 6462dab
 cd ~/autoware/src/launcher/autoware_launch
 git apply ~/autoware/src/autoware_latent_drive/ros2/autoware_latent_drive_bridge/autoware_launch.patch
 ```
 
-`autoware_launch` selects the trajectory generator with `planning_setting`, which takes `rule_based` (the default) or `diffusion_planner`. The patch adds `latentdrive`. Without it, Autoware cannot run LatentDrive. `autoware_latent_drive` is outside the Autoware 2.0.0 release (see [Autonomous driving stack architecture](../../design/autoware-architecture-v2/roadmap/autonomous-driving-stack-architecture.md)).
+`autoware_launch` selects the trajectory generator with `planning_setting`, which takes `rule_based` (the default) or `diffusion_planner`. The patch adds `latentdrive`, which `autoware_launch` does not have yet. Without it, Autoware cannot run LatentDrive. `autoware_latent_drive` is outside the Autoware 2.0.0 release (see [Autonomous driving stack architecture](../../design/autoware-architecture-v2/roadmap/autonomous-driving-stack-architecture.md)).
 
 ## Build in the dev container
 
