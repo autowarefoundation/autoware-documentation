@@ -220,3 +220,5 @@ To evaluate Autoware with recorded data and pass or fail criteria, use the [Driv
 ## Evaluation
 
 The [evaluation pages](evaluation/index.md) describe how to measure the quality of Autoware in these simulations: the evaluator packages that calculate metrics while Autoware runs, and an evaluation of the localization in an urban environment.
+
+<!-- cspell:ignore hils -->

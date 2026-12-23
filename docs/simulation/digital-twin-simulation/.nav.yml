@@ -1,4 +1,4 @@
-# cspell:ignore panosim
+# cspell:ignore hils panosim
 nav:
   - AWSIM: awsim-tutorial.md
   - AWSIM with Autoware Core: autoware-core-awsim
