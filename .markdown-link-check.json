@@ -15,9 +15,6 @@
     },
     {
       "pattern": "^https://github.com/.*/discussions/new"
-    },
-    {
-      "pattern": "^https://(www\\.)?(youtu\\.be|youtube\\.com)/"
     }
   ],
   "retryOn429": true,
