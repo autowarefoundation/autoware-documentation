@@ -25,65 +25,49 @@ Autoware runs on the wall clock (`use_sim_time` is `false`), so the simulation m
 
 !!! note "Tested versions"
 
-    This procedure was tested on 2026-12-23, on an existing workspace that was updated to these versions and rebuilt, not on a fresh clone.
+    This procedure was tested on 2026-12-26, on an existing workspace of Autoware, not on a fresh clone. The PACMod packages and `autoware_carla_interface_v2` were built in a fresh overlay workspace.
 
     - Autoware: the `main` branch of every repository (`repositories/autoware.repos` with `repositories/autoware-nightly.repos` on top; Autoware Universe at `6287bd8002`)
     - Dev container image: `ghcr.io/autowarefoundation/autoware:universe-devel-cuda-jazzy` (built 2026-12-17)
-    - `autoware_carla_interface_v2`: the `main` branch (commit `f934b00`), with the versions of its `pacmod.repos`
-    - `autoware_carla_scenario`: 36.0.12, with typesafe-carla 1.6.0, and the change that sends a first image to the camera
-    - `hilspy`: 0.19.1, built with its `v4l2` feature
+    - `autoware_carla_interface_v2`: the `main` branch (commit `e0b85bf`), with the versions of its `pacmod.repos`
+    - `autoware_carla_scenario`: 36.7.15 on the host, with typesafe-carla 1.6.0. In the dev container, `rosdep install` had installed 36.7.14, the release before
+    - `hilspy`: 0.19.5, the published wheels, on the host and in the dev container
     - CARLA: the CARLA 1.0 release package (commit `3ea166118`)
 
 ## Set up Autoware, CARLA, and the map
 
 Follow the [CARLA 1.0 tutorial](carla-1-0-tutorial.md) up to and including [Set up autoware_carla_scenario and CARLA](carla-1-0-tutorial.md#set-up-autoware_carla_scenario-and-carla), with these differences:
 
-- Check out `autoware_carla_scenario` v36.3.34 instead of the version on that page, and run `uv sync` again.
+- Check out `autoware_carla_scenario` v36.7.15 instead of the version on that page, and run `uv sync` again.
 - You do not need the Docker launcher of `autoware_carla_scenario`. On this page, Autoware is a process that you start yourself, as on a vehicle.
 
 `autoware_carla_interface_v2` depends on the drivers, so that page already installs them: `aw-index-cli` adds `tamagawa_imu_driver` to the workspace, `rosdep install` installs `septentrio_gnss_driver` and `v4l2_camera`, and `nebula_hesai` and `ros2_socketcan` are part of Autoware.
 
 ## Add the PACMod vehicle stack
 
-In the dev container, add the PACMod packages to the workspace and build them:
+In the dev container, add the PACMod packages to the workspace, install their dependencies, and build them:
 
 ```bash
 cd ~/autoware
 vcs import src < src/index/autoware_carla_interface_v2/autoware_carla_interface_v2/pacmod.repos
-rosdep install -y --from-paths src --ignore-src --rosdistro $ROS_DISTRO
+rosdep install -y --from-paths src --ignore-src --rosdistro $ROS_DISTRO --as-root pip:false
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release \
   --packages-up-to pacmod3 pacmod_interface ros2_socketcan autoware_carla_interface_v2
 ```
 
 `pacmod.repos` adds `pacmod3`, `pacmod3_msgs`, and `pacmod_interface`. It also raises `ros2_socketcan` to 1.4.0: the sender of the version that Autoware pins turns the loopback of its CAN socket off, so `hils_pacmod_ecu` on the same computer does not receive the commands of `pacmod3`.
 
-## Install hilspy
+The vehicle interfaces of `autoware_carla_interface_v2` read and write the CAN bus with [`hilspy`](https://github.com/autowarefoundation/hilspy). `autoware_carla_interface_v2` depends on `autoware_carla_scenario` through the pip key `python3-autoware-carla-scenario-pip`, so `rosdep install` installs it, and with it the version of `hilspy` that the bridge requires. As in the [CARLA 1.0 tutorial](carla-1-0-tutorial.md), `--as-root pip:false` makes rosdep run `pip` as the `aw` user, which installs into `~/.local`.
 
-The bridge and the vehicle interfaces both use `hilspy`, version 0.19 or later. With 0.18, the bridge cannot send the GNSS data.
-
-- In the dev container, install it for Autoware:
-
-  ```bash
-  pip install hilspy==0.19.1
-  ```
-
-- On the host, the bridge needs `hilspy` with its `v4l2` feature, which writes the camera images. The published wheels leave this feature out, so build `hilspy` from source in the environment of `autoware_carla_scenario`. This needs [Rust](https://rustup.rs/) and the development files of GStreamer:
-
-  ```bash
-  sudo apt install build-essential pkg-config libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
-  cd ~/autoware_carla_scenario
-  MATURIN_PEP517_ARGS="--features v4l2" uv pip install --reinstall --no-binary hilspy hilspy==0.19.1
-  ```
-
-  A later `uv sync` installs the published wheel again. Start the bridge with `uv run --no-sync`, as below.
+On the host, the `uv sync` of `autoware_carla_scenario` installs the same version of `hilspy` for the bridge. Its published wheels write the camera images, so no build from source is necessary.
 
 ## Create the virtual CAN interface and the camera
 
-On the host, let `scenario-hils` create `vcan0` and `/dev/video10` from the bridge configuration. It runs the Ansible playbooks of `hilspy` and asks for your `sudo` password. It installs v4l2loopback and GStreamer, and it adds you to the `video` group. A systemd service and a configuration of v4l2loopback create both devices again at every boot.
+On the host, let `scenario-hils` create `vcan0` and `/dev/video10` from the bridge configuration. It runs the Ansible playbooks of `hilspy` and asks for your `sudo` password. It installs v4l2loopback, and it adds you to the `video` group. A systemd service and a configuration of v4l2loopback create both devices again at every boot.
 
 ```bash
 HILS_CONFIG=~/autoware/src/index/autoware_carla_interface_v2/autoware_carla_interface_v2/config/hils/scenario-hils-pacmod.yaml
-uvx --from 'autoware-carla-scenario[hils-setup]==36.3.34' scenario-hils $HILS_CONFIG --setup
+uvx --from 'autoware-carla-scenario[hils-setup]==36.7.15' scenario-hils $HILS_CONFIG --setup
 ```
 
 Log out and in again, so that you are in the `video` group, or start the bridge with `sg video -c '...'`.
@@ -137,7 +121,7 @@ Use four terminals. CARLA, the bridge, and Autoware keep running between scenari
    ```bash
    cd ~/autoware_carla_scenario
    HILS_CONFIG=~/autoware/src/index/autoware_carla_interface_v2/autoware_carla_interface_v2/config/hils/scenario-hils-pacmod.yaml
-   uv run --no-sync scenario-hils $HILS_CONFIG
+   uv run scenario-hils $HILS_CONFIG
    ```
 
    ```text
@@ -169,7 +153,7 @@ Use four terminals. CARLA, the bridge, and Autoware keep running between scenari
 
    ```bash
    cd ~/autoware_carla_scenario
-   uv run --no-sync scenario \
+   uv run scenario \
      scenario=intersection_passing/right_turn map=town10hd_opt \
      ego.entity=hils hils.ready_timeout_s=300 \
      ego.vehicle_type=vehicle.lincoln.mkz ego.initial_speed_kmh=0.0 \
@@ -193,7 +177,7 @@ Use four terminals. CARLA, the bridge, and Autoware keep running between scenari
 1. The scenario spawns the vehicle, and the bridge switches the ignition on with the `PowerMode` frame.
 2. `hils_vehicle_interface` answers `Ready`, and the bridge starts the sensors and the camera.
 3. Autoware initializes its localization from the GNSS position and finds the heading by NDT matching. Then `hils_vehicle_interface` sets the route and engages autonomous mode, and `pacmod_interface` enables the simulated PACMod unit.
-4. The clock of the scenario starts, and Autoware drives. It stops at the stop line while the traffic light is red, and it goes on when the light turns green. The scenario passes when the vehicle reaches the road after the turn.
+4. The clock of the scenario starts, and Autoware drives. If the traffic light is red, Autoware stops at the stop line, and it goes on when the light turns green. The scenario passes when the vehicle reaches the road after the turn.
 5. The bridge switches the ignition off, and Autoware stops and clears the route.
 
 The Autoware log shows these steps:
@@ -211,7 +195,7 @@ The Autoware log shows these steps:
 The scenario prints the result:
 
 ```text
-[IntersectionPassingScenario] Result: PASSED — Entity 'Ego' is on road '5' (any lane) (s=0.19, t=-1.15) at 30.05s (30.05s)
+[IntersectionPassingScenario] Result: PASSED — Entity 'Ego' is on road '5' (any lane) (s=0.15, t=-1.19) at 19.00s (19.00s)
 ```
 
 To run the scenario again, repeat step 4 only.
@@ -224,36 +208,39 @@ ros2 topic hz /sensing/camera/traffic_light/image_raw
 ros2 topic echo --once --qos-durability transient_local /api/fail_safe/mrm_state
 ```
 
-In the test, the topics had these publishers and rates:
+In the test, the topics had these publishers, and these rates while the scenario ran:
 
-| Topic                                     | Publisher                | Rate  |
-| ----------------------------------------- | ------------------------ | ----- |
-| `/sensing/lidar/top/pointcloud_raw_ex`    | `hesai_ros_wrapper_node` | 9 Hz  |
-| `/sensing/gnss/ublox/nav_sat_fix`         | `septentrio_gnss_driver` | 10 Hz |
-| `/sensing/imu/tamagawa/imu_raw`           | `tag_can_driver`         | 96 Hz |
-| `/sensing/camera/traffic_light/image_raw` | `v4l2_camera`            | 9 Hz  |
-| `/vehicle/status/velocity_status`         | `pacmod_interface`       | 50 Hz |
-| `/control/command/control_cmd`            | `control_command_gate`   | 33 Hz |
+| Topic                                     | Publisher                | Rate   |
+| ----------------------------------------- | ------------------------ | ------ |
+| `/sensing/lidar/top/pointcloud_raw_ex`    | `hesai_ros_wrapper_node` | 9 Hz   |
+| `/sensing/gnss/ublox/nav_sat_fix`         | `septentrio_gnss_driver` | 10 Hz  |
+| `/sensing/imu/tamagawa/imu_raw`           | `tag_can_driver`         | 100 Hz |
+| `/sensing/camera/traffic_light/image_raw` | `v4l2_camera`            | 9 Hz   |
+| `/vehicle/status/velocity_status`         | `pacmod_interface`       | 50 Hz  |
+| `/control/command/control_cmd`            | `control_command_gate`   | 33 Hz  |
 
-The vehicle drove 60 m at up to 4.4 m/s. It stood at the stop line for 6 seconds while Autoware recognized the light as red, and it started 0.7 seconds after Autoware recognized green. The position of Autoware stayed within 5 cm of the driven path for 95% of the time, and `mrm_state` stayed `NORMAL` (`state: 1`).
+The scenario passed in three runs in a row, each time after 19 seconds. The vehicle drove 60 m at up to 4.5 m/s. The light was green when the vehicle arrived, and Autoware recognized it as green, so the vehicle did not stop. For more than 99% of each drive, the position of Autoware was within 10 cm of the path that the vehicle drove in CARLA. The last second of each run is not counted, because the logs of Autoware and of CARLA end at different times. `mrm_state` stayed `NORMAL` (`state: 1`).
 
-This video shows that run:
+The simulation must run at real time, so the computer must not be busy with other work. In a run while other processes kept the CPU busy (a load average of about 37 on 16 cores), the LiDAR driver published at 8 Hz, NDT scan matching fell below its score threshold, and Autoware stopped the vehicle with a minimal risk maneuver.
+
+This video shows a run on 2026-12-23, with the previous versions, in which the light was red when the vehicle arrived. The vehicle stood at the stop line for 6 seconds, and it started 0.7 seconds after Autoware recognized green:
 
 [![Hardware-in-the-loop simulation demo with Autoware x CARLA](https://img.youtube.com/vi/IpmhgmGcadE/maxresdefault.jpg)](https://youtu.be/IpmhgmGcadE)
 
 ## Troubleshooting
 
-| Symptom                                                                                                           | Cause and fix                                                                                                                                          |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The bridge stops with `the sbf codec does not take the option(s) epoch`                                           | `hilspy` is older than 0.19. See [Install hilspy](#install-hilspy)                                                                                     |
-| The bridge stops because the `v4l2` transport is not available                                                    | `hilspy` was installed from a published wheel, for example by `uv sync`. Build it again with the `v4l2` feature, see [Install hilspy](#install-hilspy) |
-| The bridge cannot open `/dev/video10` (permission denied)                                                         | You are not in the `video` group yet. Log out and in again, or start the bridge with `sg video -c '...'`                                               |
-| `v4l2_camera` fails to start its stream                                                                           | The camera has no image yet. Start the bridge before Autoware                                                                                          |
-| The bridge stops with `Address already in use`                                                                    | Another bridge still runs. Stop it first                                                                                                               |
-| `Error receiving CAN message: vcan0 - CAN Receive Timeout` in the Autoware log                                    | No scenario runs, so nothing sends IMU frames. This is normal between scenarios                                                                        |
-| `localization initialize rejected (The vehicle is not stopped.)` in the Autoware log, at the start of another run | The speed of the last run is still in Autoware's filter. `hils_vehicle_interface` tries again, and no action is necessary                              |
-| The vehicle does not move after Autoware engages                                                                  | `hils_pacmod_ecu` does not receive the commands of `pacmod3`. Check that `pacmod.repos` raised `ros2_socketcan` to 1.4.0, and build it again           |
-| The vehicle starts at speed and leaves the lane                                                                   | `ego.initial_speed_kmh=0.0` is missing                                                                                                                 |
-| `/sensing/...` topics have no publisher, or `vcan0` is not found in the container                                 | The container does not use `network_mode: host`. The Compose files of Autoware set it                                                                  |
+| Symptom                                                                                                                   | Cause and fix                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| The bridge stops with `the sbf codec does not take the option(s) epoch`, or because the `v4l2` transport is not available | `hilspy` is older than 0.19.5. Check out the version of `autoware_carla_scenario` in the tested versions, and run `uv sync` again            |
+| `rosdep install` fails with `Could not find an activated virtualenv (required)`                                           | `--as-root pip:false` is missing, so rosdep runs the system `pip` with `sudo`. Add the option                                                |
+| The bridge cannot open `/dev/video10` (permission denied)                                                                 | You are not in the `video` group yet. Log out and in again, or start the bridge with `sg video -c '...'`                                     |
+| `v4l2_camera` fails to start its stream                                                                                   | The camera has no image yet. Start the bridge before Autoware                                                                                |
+| The bridge stops with `Address already in use`                                                                            | Another bridge still runs. Stop it first                                                                                                     |
+| `Error receiving CAN message: vcan0 - CAN Receive Timeout` in the Autoware log                                            | No scenario runs, so nothing sends IMU frames. This is normal between scenarios                                                              |
+| `localization initialize rejected (The vehicle is not stopped.)` in the Autoware log, at the start of another run         | The speed of the last run is still in Autoware's filter. `hils_vehicle_interface` tries again, and no action is necessary                    |
+| The vehicle does not move after Autoware engages                                                                          | `hils_pacmod_ecu` does not receive the commands of `pacmod3`. Check that `pacmod.repos` raised `ros2_socketcan` to 1.4.0, and build it again |
+| The vehicle starts at speed and leaves the lane                                                                           | `ego.initial_speed_kmh=0.0` is missing                                                                                                       |
+| `/sensing/...` topics have no publisher, or `vcan0` is not found in the container                                         | The container does not use `network_mode: host`. The Compose files of Autoware set it                                                        |
+| `Score is below the threshold` of `ndt_scan_matcher` in the Autoware log, and the vehicle stops on the way                | The simulation does not keep up with real time. Stop other processes that keep the CPU or the GPU busy, and run the scenario again           |
 
 <!-- cspell:ignore hils hilspy vcan pacmod nullrhi -->
