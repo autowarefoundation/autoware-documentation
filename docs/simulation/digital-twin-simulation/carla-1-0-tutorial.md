@@ -4,6 +4,8 @@ This page runs Autoware on [CARLA 1.0](https://github.com/carla-simulator/carla/
 
 CARLA 1.0 publishes the sensor data, the vehicle status, and `/clock` on Autoware's topics itself, and applies Autoware's control commands to the ego vehicle. `autoware_carla_interface_v2` is the client node that is left: it attaches to the ego, spawns the sensor kit on it, and publishes the traffic-light states. The package is registered in the [Autoware Index](https://github.com/autowarefoundation/autoware-index), so you add it to the workspace with [`aw-index-cli`](https://github.com/autowarefoundation/aw-index-cli).
 
+To test the sensor drivers in the loop as well, set up this page first, and then see [CARLA 1.0 with HILS](carla-1-0-hils-tutorial.md).
+
 | Component                     | Runs on             | Role                                                                                                      |
 | ----------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------- |
 | CARLA 1.0 server              | Host                | Simulates the world. Started with `--ros2`, it talks to Autoware over ROS 2                               |
@@ -254,3 +256,5 @@ ansible-playbook autoware.dev_env.install_dev_env --tags artifacts -e "data_dir=
 | Most Autoware processes exit at launch with `Failed to find a free participant index for domain 0`                                   | The loopback interface has no multicast (`selected interface "lo" is not multicast-capable`), for example after a reboot. Start the dev container, then restart CARLA. See [Start CARLA](#start-carla)                                                                             |
 | `colcon build` fails with `g++: fatal error: Killed signal terminated program cc1plus`                                               | Out of memory. Limit the parallel jobs. See [Build in the dev container](#build-in-the-dev-container)                                                                                                                                                                              |
 | The ego stops before the goal, and the goal planner logs `generated 0 pull over path candidates`                                     | The goal is too close to the junction. Put it farther along the lane with `ego.goal_lanelet_id` and `ego.goal_s`                                                                                                                                                                   |
+
+<!-- cspell:ignore hils -->

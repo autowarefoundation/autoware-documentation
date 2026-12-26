@@ -56,6 +56,7 @@ All components of Autoware. With another configuration, you can test specific co
 <div class="aw-demo__actions" markdown>
 
 [:fa-cl-s fa-circle-arrow-right: CARLA 1.0](digital-twin-simulation/carla-1-0-tutorial.md){ .md-button .md-button--primary }
+[:fa-cl-s fa-circle-arrow-right: CARLA 1.0 with HILS](digital-twin-simulation/carla-1-0-hils-tutorial.md){ .md-button }
 [:fa-cl-s fa-circle-arrow-right: AWSIM](digital-twin-simulation/awsim-tutorial.md){ .md-button }
 [:fa-cl-s fa-circle-arrow-right: AWSIM with Autoware Core](digital-twin-simulation/autoware-core-awsim/index.md){ .md-button }
 
@@ -219,3 +220,5 @@ To evaluate Autoware with recorded data and pass or fail criteria, use the [Driv
 ## Evaluation
 
 The [evaluation pages](evaluation/index.md) describe how to measure the quality of Autoware in these simulations: the evaluator packages that calculate metrics while Autoware runs, and an evaluation of the localization in an urban environment.
+
+<!-- cspell:ignore hils -->
