@@ -27,6 +27,7 @@ The [Core point types package](https://github.com/autowarefoundation/autoware_co
 
 The broader transition also covers direct buffer access, ROS iterators and a separate node to convert external point types to Autoware types. The [point type adapter in Autoware.Auto](https://gitlab.com/autowarefoundation/autoware.auto/AutowareAuto/-/blob/master/src/tools/point_type_adapter/src/point_type_adapter_node.cpp) is a reference for that node.
 
+<!-- cspell:ignore urlize endfilter -->
 <!-- markdownlint-disable MD034 -->
 
 {% filter urlize %}
